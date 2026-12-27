@@ -195,7 +195,7 @@
       button.disabled = true;
 
       try {
-        const response = await fetch("/api/resolver.php", {
+        const response = await fetch("/api/resolver", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: input.value.trim() })
