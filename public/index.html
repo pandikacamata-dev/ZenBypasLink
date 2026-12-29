@@ -171,6 +171,12 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+    .result img { display: block; max-width: 100%; max-height: 320px; margin: 12px auto; border: 3px solid var(--ink); border-radius: 12px; }
+    .result a.dl { margin-top: 14px; padding: 15px; text-align: center; text-decoration: none; background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); }
+    #tt-result { background: #fff; text-align: center; }
+    .result .title { font-weight: 700; }
+    .result a.dl { color: #fff; }
+    .again { width: 100%; min-height: 58px; margin-top: 14px; background: #171717; color: #fff; }
   </style>
 </head>
 <body>
@@ -289,11 +295,65 @@
 
         const found = links(data.result);
         out.textContent = found.length ? "Berhasil!" : "Tidak ada file yang ditemukan.";
-        for (const [name, href] of found) {
+        const map = Object.fromEntries(found);
+
+        // Ambil semua teks beserta jalur key-nya, buat cari judul dan audio
+        const flat = (v, path = "") => v && typeof v === "object"
+          ? Object.entries(v).flatMap(([k, x]) => flat(x, path + "." + k))
+          : [[path.toLowerCase(), v]];
+        const all = flat(data.result);
+        const title = all.find(([p, v]) => /^\.(title|desc|description|caption)$/.test(p) && typeof v === "string" && v);
+        const audio = all.find(([p, v]) => /music|audio|mp3/.test(p) && !/cover|avatar|thumb/.test(p)
+          && typeof v === "string" && v.startsWith("https://"));
+        if (audio) map.mp3 = audio[1];
+        if (map.cover) {
+          const img = Object.assign(document.createElement("img"), { src: map.cover, alt: "Thumbnail video", referrerPolicy: "no-referrer" });
+          img.onerror = () => img.remove();
+          out.appendChild(img);
+        }
+        if (title) out.appendChild(Object.assign(document.createElement("p"), { textContent: title[1], className: "title" }));
+        const choices = [
+          ["nowatermark", "Download tanpa watermark", "#2563eb"],
+          ["nowatermark_hd", "Download tanpa watermark (HD)", "#15803d"],
+          ["watermark", "Download dengan watermark", "#4b5563"],
+          ["mp3", "Download MP3", "#9333ea"]
+        ].filter(([key]) => map[key]);
+        for (const [key, label, color] of choices) {
           const a = document.createElement("a");
-          Object.assign(a, { href, textContent: "Buka " + name, target: "_blank", rel: "noopener noreferrer" });
+          Object.assign(a, { href: map[key], textContent: label, className: "dl", target: "_blank", rel: "noopener noreferrer" });
+          a.style.background = color;
+          a.onclick = async (e) => {
+            e.preventDefault();
+            if (a.dataset.busy) return;
+            a.dataset.busy = "1";
+            a.textContent = "Mengunduh...";
+            try {
+              const file = await fetch(a.href, { referrerPolicy: "no-referrer" });
+              if (!file.ok) throw new Error();
+              const temp = document.createElement("a");
+              temp.href = URL.createObjectURL(await file.blob());
+              temp.download = "tiktok-" + key + "-" + Date.now() + (key === "mp3" ? ".mp3" : ".mp4");
+              temp.click();
+              setTimeout(() => URL.revokeObjectURL(temp.href), 60000);
+              a.textContent = label;
+            } catch {
+              // Server video menolak diambil langsung: buka saja link-nya
+              a.textContent = "Ketuk lagi untuk membuka";
+              a.onclick = null;
+            }
+            delete a.dataset.busy;
+          };
           out.appendChild(a);
         }
+        const again = Object.assign(document.createElement("button"), { type: "button", textContent: "Unduh yang lain", className: "again" });
+        again.onclick = () => {
+          out.style.display = "none";
+          const field = document.getElementById("tt-url");
+          field.value = "";
+          field.focus();
+        };
+        if (!choices.length) out.textContent = "Video tidak ditemukan.";
+        out.appendChild(again);
       } catch (error) {
         out.textContent = error.message || "Gagal mengambil video.";
       } finally {
