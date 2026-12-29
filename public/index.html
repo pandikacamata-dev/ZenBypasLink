@@ -135,7 +135,7 @@
       transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
       box-shadow: 5px 5px 0 var(--ink);
     }
-    #submit {
+    #submit, #tt-submit {
       background: linear-gradient(105deg, #ff4fa3, #ffbd4a, #ff4fa3);
       background-size: 200% 100%;
       animation: shine 4s linear infinite;
@@ -143,7 +143,11 @@
     button:hover:not(:disabled) { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--ink); filter: saturate(1.15); }
     button:active:not(:disabled) { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
     button:disabled { opacity: .65; cursor: wait; }
-    #result {
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; margin-bottom: 28px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 6px 6px 0 var(--ink); }
+    .tabs button { min-height: 52px; background: #fff; box-shadow: none; }
+    .tabs button[aria-pressed="true"] { background: var(--pink); box-shadow: 3px 3px 0 var(--ink); }
+    [hidden] { display: none !important; }
+    #result, .result {
       display: none;
       margin-top: 27px;
       padding: 22px 24px;
@@ -157,7 +161,7 @@
       white-space: pre-wrap;
       line-height: 1.55;
     }
-    #result a { color: var(--ink); font-weight: 850; text-decoration-thickness: 3px; }
+    #result a, .result a { display: block; margin-top: 8px; color: var(--ink); font-weight: 850; text-decoration-thickness: 3px; }
     footer { margin: 52px auto 0; text-align: center; color: var(--ink); font-size: 14px; font-weight: 800; }
     @media (max-width: 420px) {
       .topbar { padding: 11px 12px; }
@@ -183,8 +187,13 @@
   <main id="home">
     <section class="hero">
       <h1>Veltrix BypassLink</h1>
-      <p>tempel link yang mau di bypass</p>
+      <p>pilih tools yang mau dipakai</p>
     </section>
+
+    <div class="tabs">
+      <button type="button" data-tab="tools" aria-pressed="true">🔗 Bypass</button>
+      <button type="button" data-tab="tiktok" aria-pressed="false">⬇ Downloader</button>
+    </div>
 
     <section class="panel" id="tools">
       <div class="panel-title">🔗 Bypass Url</div>
@@ -197,6 +206,18 @@
         </div>
       </form>
       <div id="result" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel" id="tiktok" hidden>
+      <div class="panel-title">🎵 Download TikTok</div>
+      <form id="tt-form">
+        <div class="input-wrap">
+          <input id="tt-url" type="url" placeholder="https://www.tiktok.com/@user/video/..." aria-label="Link TikTok" required>
+        </div>
+        <div class="actions">
+          <button id="tt-submit" type="submit">⬇ Ambil video</button>
+        </div>
+      </form>
+      <div id="tt-result" class="result" role="status" aria-live="polite"></div>
     </section>
     <footer>© Veltrix BypassLink</footer>
   </main>
@@ -225,7 +246,7 @@
           throw new Error(data.error || "Bypass gagal.");
         }
 
-        result.textContent = "Berhasil!\\n" + data.bypassedUrl;
+        result.textContent = "Berhasil!\n" + data.bypassedUrl;
 
         const link = document.createElement("a");
         link.href = data.bypassedUrl;
@@ -240,6 +261,53 @@
         button.disabled = false;
       }
     });
+
+    // Cari semua link di dalam "result", karena bentuk responsnya belum pasti
+    function links(v, name = "file", found = []) {
+      if (typeof v === "string" && v.startsWith("https://")) found.push([name, v]);
+      else if (v && typeof v === "object")
+        for (const [k, x] of Object.entries(v)) links(x, isNaN(k) ? k : name + " " + (+k + 1), found);
+      return found;
+    }
+
+    document.getElementById("tt-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const out = document.getElementById("tt-result");
+      const btn = document.getElementById("tt-submit");
+      out.style.display = "block";
+      out.textContent = "Mengambil video...";
+      btn.disabled = true;
+
+      try {
+        const response = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: document.getElementById("tt-url").value.trim() })
+        });
+        const data = await response.json();
+        if (!data.status) throw new Error(data.message);
+
+        const found = links(data.result);
+        out.textContent = found.length ? "Berhasil!" : "Tidak ada file yang ditemukan.";
+        for (const [name, href] of found) {
+          const a = document.createElement("a");
+          Object.assign(a, { href, textContent: "Buka " + name, target: "_blank", rel: "noopener noreferrer" });
+          out.appendChild(a);
+        }
+      } catch (error) {
+        out.textContent = error.message || "Gagal mengambil video.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const tabs = document.querySelectorAll(".tabs button");
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((other) => {
+        other.setAttribute("aria-pressed", other === tab);
+        document.getElementById(other.dataset.tab).hidden = other !== tab;
+      });
+    }));
   </script>
 </body>
 </html>
