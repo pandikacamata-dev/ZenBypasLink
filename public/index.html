@@ -4,25 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17090d">
-  <title>ZenBypassLink — Bypass URL</title>
+  <title>Veltrix BypassLink — Bypass URL</title>
   <style>
     * { box-sizing: border-box; }
     :root {
-      --pink: #ed2878;
-      --pink2: #c91560;
-      --line: rgba(255, 190, 202, .18);
-      --muted: #b98c91;
+      --pink: #ff4fa3;
+      --pink2: #ffbd4a;
+      --line: #171717;
+      --muted: #282828;
+      --ink: #171717;
+      --paper: #fff6df;
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(24px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    @keyframes shine {
+      from { background-position: 0% 50%; }
+      to { background-position: 200% 50%; }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 #ff4fa355; }
+      50% { box-shadow: 0 0 0 9px #ff4fa300; }
     }
     body {
       margin: 0;
       min-height: 100vh;
       padding: 20px 16px 42px;
-      color: #fff4f5;
+      color: var(--ink);
       font-family: Inter, Arial, sans-serif;
-      background:
-        radial-gradient(ellipse at 50% 43%, rgba(210, 65, 37, .48), transparent 54%),
-        linear-gradient(160deg, #17090d 0%, #3b1019 42%, #8c321b 69%, #17090d 100%);
+      background: var(--paper);
       background-attachment: fixed;
+      overflow-x: hidden;
     }
     .topbar {
       width: min(100%, 530px);
@@ -32,10 +49,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      border: 1px solid var(--line);
-      border-radius: 25px;
-      background: rgba(15, 7, 12, .72);
-      box-shadow: 0 12px 35px #0003;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 7px 7px 0 var(--ink);
+      animation: pop-in .65s cubic-bezier(.2,.8,.2,1) both;
     }
     .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .logo {
@@ -43,39 +61,48 @@
       display: block;
       object-fit: contain;
       border-radius: 12px;
+      border: 3px solid var(--ink);
       background: #fff;
-      box-shadow: 0 7px 22px #e91e7133;
+      box-shadow: 4px 4px 0 var(--ink);
+      animation: floaty 4s ease-in-out infinite;
     }
     .brand-name { font-size: 17px; font-weight: 750; }
     .brand-sub { margin-top: 3px; color: var(--muted); font-size: 12px; }
     nav { display: flex; gap: 5px; align-items: center; }
     nav a {
-      padding: 12px 15px; border-radius: 14px;
-      color: #e9dadd; text-decoration: none; font-weight: 650;
+      padding: 12px 15px; border-radius: 10px;
+      color: var(--ink); text-decoration: none; font-weight: 750;
+      border: 2px solid var(--ink); transition: transform .2s, box-shadow .2s;
     }
-    nav a.active { background: linear-gradient(135deg, #9c174e, #58112d); color: white; }
+    nav a.active { background: var(--pink2); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+    nav a:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); }
     main { width: min(100%, 530px); margin: 38px auto 0; }
     .hero { text-align: center; margin-bottom: 38px; }
     .hero h1 {
       margin: 0;
-      color: #f04491;
+      display: inline-block;
+      color: var(--ink);
       font-size: clamp(34px, 8vw, 43px);
       letter-spacing: -.8px;
-      text-shadow: 0 5px 25px #e91e7133;
+      background: var(--pink);
+      padding: 8px 13px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 6px 6px 0 var(--ink);
+      animation: pop-in .7s .12s both;
     }
-    .hero p { margin: 10px 0 0; color: #c59b9d; font-size: 17px; }
+    .hero p { margin: 20px 0 0; color: var(--ink); font-size: 17px; font-weight: 700; animation: pop-in .7s .22s both; }
     .panel {
       padding: 30px 27px 32px;
-      border: 1px solid rgba(255, 183, 193, .2);
-      border-left: 3px solid #d72b72;
-      border-radius: 29px;
-      background: rgba(37, 12, 17, .34);
-      box-shadow: 0 18px 50px #1a050a33;
-      backdrop-filter: blur(8px);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 9px 9px 0 var(--ink);
+      animation: pop-in .75s .2s both;
     }
     .panel-title {
       padding-bottom: 25px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 3px solid var(--ink);
       font-size: 20px;
       font-weight: 700;
     }
@@ -84,56 +111,70 @@
       width: 100%;
       min-height: 76px;
       padding: 0 22px;
-      border: 1px solid rgba(255, 202, 173, .16);
-      border-radius: 24px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
       outline: none;
-      color: #fff3e9;
-      background: rgba(73, 39, 24, .62);
+      color: var(--ink);
+      background: #fff6df;
       font-size: 16px;
+      font-weight: 650;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform .2s, box-shadow .2s;
     }
-    input::placeholder { color: #c8b1a8; }
-    input:focus { border-color: #e73b86; box-shadow: 0 0 0 3px #e73b8622; }
+    input::placeholder { color: #777; }
+    input:focus { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
     .actions { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 25px; }
     button {
       min-height: 68px;
-      border: 0;
-      border-radius: 22px;
-      color: white;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      color: var(--ink);
       font-size: 16px;
-      font-weight: 750;
+      font-weight: 850;
       cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      box-shadow: 5px 5px 0 var(--ink);
     }
     #submit {
-      background: linear-gradient(105deg, #f02b83, #d41468);
-      box-shadow: 0 10px 26px #e51d7138;
+      background: linear-gradient(105deg, #ff4fa3, #ffbd4a, #ff4fa3);
+      background-size: 200% 100%;
+      animation: shine 4s linear infinite;
     }
+    button:hover:not(:disabled) { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--ink); filter: saturate(1.15); }
+    button:active:not(:disabled) { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
     button:disabled { opacity: .65; cursor: wait; }
     #result {
       display: none;
       margin-top: 27px;
       padding: 22px 24px;
-      border-radius: 22px;
-      background: rgba(18, 5, 9, .82);
-      color: #e9a1b2;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      background: #c8f7a5;
+      color: var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      animation: pop-in .35s ease both;
       overflow-wrap: anywhere;
       white-space: pre-wrap;
       line-height: 1.55;
     }
-    #result a { color: #ff75ad; }
-    footer { margin: 52px auto 0; text-align: center; color: #b27e7e; font-size: 14px; }
+    #result a { color: var(--ink); font-weight: 850; text-decoration-thickness: 3px; }
+    footer { margin: 52px auto 0; text-align: center; color: var(--ink); font-size: 14px; font-weight: 800; }
     @media (max-width: 420px) {
       .topbar { padding: 11px 12px; }
       .logo { width: 58px; height: 58px; flex-basis: 58px; }
       .panel { padding: 25px 20px 27px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="logo" src="/zencomunity-logo.png" alt="Logo ZenComunity">
+      <img class="logo" src="/zencomunity-logo.png" alt="Logo Veltrix">
       <div>
-        <div class="brand-name">ZenBypassLink</div>
+        <div class="brand-name">Veltrix BypassLink</div>
         <div class="brand-sub">Bypass URL</div>
       </div>
     </div>
@@ -141,7 +182,7 @@
 
   <main id="home">
     <section class="hero">
-      <h1>ZenBypassLink</h1>
+      <h1>Veltrix BypassLink</h1>
       <p>tempel link yang mau di bypass</p>
     </section>
 
@@ -157,7 +198,7 @@
       </form>
       <div id="result" role="status" aria-live="polite"></div>
     </section>
-    <footer>© ZenBypassLink</footer>
+    <footer>© Veltrix BypassLink</footer>
   </main>
 
   <script>
